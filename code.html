@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Enter Your Age</h2>
+
+<input type="number" id="ageInput" placeholder="Enter age">
+<button onclick="checkAge()">Check</button>
+
+<p id="demo"></p>
+
+<script>
+const colors = ["red", "green", "blue"];
+
+const [first, second, third] = colors;
+
+console.log(first);  
+console.log(second);
+console.log(third);  
+const user = {
+  name: "Aung Aung",
+  age: 20,
+  city: "Yangon"
+};
+
+const { name, age, city } = user;
+
+console.log(name); 
+console.log(age);  
+console.log(city);
+
+const arr1 = [1, 2, 3];
+const arr2 = [4, 5, 6];
+
+const combined = [...arr1, ...arr2];
+
+console.log(combined); 
+</script>
+
+</body>
+</html>
