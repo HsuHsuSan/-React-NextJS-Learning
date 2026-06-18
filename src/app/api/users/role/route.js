@@ -1,4 +1,4 @@
-// src/app/api/users/[id]/role/route.js
+
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
@@ -6,6 +6,8 @@ export async function PUT(request, { params }) {
   try {
     const { id } = await params;
     const { role } = await request.json();
+
+    console.log('📝 Updating user role:', { id, role });
 
     if (!['admin', 'user'].includes(role)) {
       return NextResponse.json(
@@ -25,7 +27,7 @@ export async function PUT(request, { params }) {
     });
 
   } catch (error) {
-    console.error('Error updating role:', error);
+    console.error('❌ Error updating role:', error);
     return NextResponse.json(
       { error: 'Failed to update role' },
       { status: 500 }

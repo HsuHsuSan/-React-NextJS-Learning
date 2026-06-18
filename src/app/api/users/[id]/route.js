@@ -1,10 +1,12 @@
-// src/app/api/users/[id]/route.js
+
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
 export async function DELETE(request, { params }) {
   try {
     const { id } = await params;
+
+    console.log('🗑️ Deleting user:', id);
 
     const [users] = await db.query(
       'SELECT username FROM users WHERE id = ?',
@@ -26,7 +28,7 @@ export async function DELETE(request, { params }) {
     });
 
   } catch (error) {
-    console.error('Error deleting user:', error);
+    console.error('❌ Error deleting user:', error);
     return NextResponse.json(
       { error: 'Failed to delete user' },
       { status: 500 }

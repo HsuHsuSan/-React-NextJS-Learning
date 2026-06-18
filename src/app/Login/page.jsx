@@ -1,52 +1,46 @@
-// src/app/Login/page.jsx
-'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (searchParams.get('registered')) {
-      setSuccess('Account created successfully! Please login.');
-    }
-  }, [searchParams]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
-    setSuccess('');
+    setError("");
 
     try {
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        if (data.role === 'admin') {
-          router.push('/dashboard');
-        } else {
-          router.push('/products');
-        }
+        // store cookie
+        document.cookie = `token=${data.token}; path=/; max-age=86400`;
+        document.cookie = `role=${data.role}; path=/; max-age=86400`;
+
+        console.log("✅ Login successful, cookies set:", document.cookie);
+
+        // use window.location
+        window.location.href = "/";
       } else {
-        setError(data.error || 'Login failed');
+        setError(data.error || "Login failed");
       }
     } catch (error) {
-      console.error('Login error:', error);
-      setError('Something went wrong');
+      console.error("Login error:", error);
+      setError("Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -56,12 +50,6 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
       <div className="bg-white p-8 rounded-lg shadow-md w-96">
         <h1 className="text-2xl font-bold mb-6 text-center">Login</h1>
-        
-        {success && (
-          <div className="bg-green-100 text-green-700 p-3 rounded mb-4">
-            {success}
-          </div>
-        )}
 
         {error && (
           <div className="bg-red-100 text-red-700 p-3 rounded mb-4">
@@ -97,13 +85,13 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 disabled:opacity-50"
           >
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
         <div className="mt-4 text-center">
           <p className="text-sm text-gray-600">
-            Don't have an account?{' '}
+            Don't have an account?{" "}
             <Link href="/register" className="text-blue-500 hover:underline">
               Register here
             </Link>

@@ -1,4 +1,4 @@
-// src/app/api/login/route.js
+
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
@@ -8,7 +8,6 @@ export async function POST(request) {
 
     console.log('🔍 Login attempt:', { username, password });
 
-    // 1. User ကိုရှာပါ
     const [users] = await db.query(
       'SELECT * FROM users WHERE username = ?',
       [username]
@@ -26,54 +25,40 @@ export async function POST(request) {
 
     console.log('👤 User found:', { 
       username: user.username, 
-      passwordFromDB: user.password,
       role: user.role 
     });
 
-    // 2. Password ကိုစစ်ပါ
-    if (password === user.password) {
-      console.log('✅ Password matched!');
-
-      const token = 'fake-jwt-token-' + Date.now();
-
-      const response = NextResponse.json({
-        success: true,
-        token: token,
-        role: user.role,
-        username: user.username,
-        message: 'Login successful',
-      });
-
-      response.cookies.set('token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 86400,
-        path: '/',
-      });
-
-      response.cookies.set('role', user.role, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 86400,
-        path: '/',
-      });
-
-      return response;
+    if (password !== user.password) {
+      console.log('❌ Password did not match');
+      return NextResponse.json(
+        { error: 'Invalid username or password' },
+        { status: 401 }
+      );
     }
 
-    console.log('❌ Password did not match');
-    console.log('   Input password:', password);
-    console.log('   DB password:', user.password);
-    
-    return NextResponse.json(
-      { error: 'Invalid username or password' },
-      { status: 401 }
-    );
+    const token = 'fake-jwt-token-' + Date.now();
+
+    // ✅ Response ကိုဖန်တီးတယ်
+    const response = NextResponse.json({
+      success: true,
+      token: token,
+      role: user.role,
+      username: user.username,
+      message: 'Login successful',
+    });
+
+    // ✅ Cookie ကို Set-Cookie header နဲ့ တိုက်ရိုက်သိမ်းတယ်
+    response.headers.set('Set-Cookie', [
+      `token=${token}; Path=/; Max-Age=86400; SameSite=Lax`,
+      `role=${user.role}; Path=/; Max-Age=86400; SameSite=Lax`
+    ]);
+
+    console.log('✅ Login successful:', username, 'Role:', user.role);
+
+    return response;
 
   } catch (error) {
-    console.error('Login error:', error);
+    console.error('❌ Login error:', error);
     return NextResponse.json(
       { error: 'Login failed' },
       { status: 500 }
